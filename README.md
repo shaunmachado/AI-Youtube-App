@@ -24,7 +24,11 @@ The full method the studio is built around is in [docs/plan.md](docs/plan.md).
 | 06 Package | Titles, thumbnail ideas, description with chapters and sources, the AI disclosure answer, upload checklist, exports, and a post-mortem once the video is live | 1 credit per thumbnail |
 
 The Channel bible (name, premise, audience, tone, visual style, rules) is read by every prompt.
-The Credits view is the ledger of what was greenlit and what Higgsfield actually charged.
+The Credits view opens with the Higgsfield credits section: one button connects to your Higgsfield
+connector and shows how many credits are left, your plan, and what that balance covers. The same
+number sits on the Videos screen and in the top bar. Below it is the ledger of what was greenlit and
+what Higgsfield actually charged. Reading the balance is free, and the first Higgsfield call of a
+visit always waits for a click, because Claude may ask you to allow it.
 
 ## Layout
 
@@ -54,6 +58,7 @@ node tests/shoot.mjs tests/scenarios/smoke.mjs --out /tmp/gl/smoke
 node tests/shoot.mjs tests/scenarios/write.mjs --out /tmp/gl/write            # Idea, Research, Script
 node tests/shoot.mjs tests/scenarios/make.mjs  --out /tmp/gl/make             # Shots, Produce
 node tests/shoot.mjs tests/scenarios/ship.mjs  --out /tmp/gl/ship             # Package, Channel bible
+node tests/shoot.mjs tests/scenarios/credits.mjs --out /tmp/gl/credits         # Higgsfield credits section
 ```
 
 Each run serves `app/`, injects a stand-in for Claude, Higgsfield and saving

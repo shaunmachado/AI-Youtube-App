@@ -72,15 +72,15 @@ function TopBar({ project }) {
     <button class="brand" onClick=${() => go({ view: "home" })} title="All videos"><i class="mark"></i>Greenlight</button>
     <span class="crumb">${project ? html`<b>${project.title || "Untitled video"}</b>` : "Studio"}</span>
     <span class="top-gap"></span>
-    <span class="pill" title=${storage.error || storage.note || "Projects are saved privately to your Claude account."}>
-      <${Lamp} state=${storage.error ? "cut" : storage.mode === "cloud" ? "go" : storage.mode === "local" ? "hold" : ""} />${saved}
+    <span class="pill pill-saved" title=${storage.error || storage.note || "Projects are saved privately to your Claude account."}>
+      <${Lamp} state=${storage.error ? "cut" : storage.mode === "cloud" ? "go" : storage.mode === "local" ? "hold" : ""} /><span class="pill-word">${saved}</span>
     </span>
     <span class="pill" title=${claudeOff ? "Claude is not available in this view. Open Settings for details." : "Writing and research run on your Claude account."}>
       <${Lamp} state=${claudeOff ? "cut" : capsState.sample === "on" ? "go" : ""} />Claude
     </span>
-    <button class="pill" onClick=${checkBalance} title=${higgs.checkedAt ? "Higgsfield credits, checked " + timeAgo(higgs.checkedAt) + ". Click to refresh." : "Click to check your Higgsfield credits. Checking is free."}>
+    <button class="pill hf-pill" onClick=${checkBalance} title=${higgs.checkedAt ? "Higgsfield credits, checked " + timeAgo(higgs.checkedAt) + ". Click to refresh." : "Click to check your Higgsfield credits. Checking is free."}>
       <${Lamp} state=${balance.running ? "live" : higgs.status === "on" ? "go" : higgs.status === "off" ? "cut" : ""} />
-      ${higgs.credits != null ? html`<span class="mono">${fmtCredits(higgs.credits)}</span> credits` : balance.running ? "Checking…" : "Higgsfield"}
+      ${higgs.credits != null ? html`<span><span class="mono">${fmtCredits(higgs.credits)}</span><span class="pill-word"> credits</span></span>` : balance.running ? "Checking…" : higgs.status === "off" ? "Higgsfield" : html`<span><span class="pill-word">Connect </span>Higgsfield</span>`}
     </button>
     <${IconButton} icon="gear" label="Settings and connections" onClick=${() => setDrawer("settings")} />
   </header>`;

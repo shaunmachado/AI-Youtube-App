@@ -33,6 +33,7 @@ export function defaultSettings() {
     draftStills: true,       // generate cheap drafts first, finalise only approved shots
     prices: {},              // live quotes: tier key -> { credits, at }
     monthlyCap: 0,           // optional: warn when this many credits were spent this month
+    higgsLast: null,         // the last balance Higgsfield reported: { credits, plan, at }
     last: { projectId: null, stage: "idea" },
   };
 }

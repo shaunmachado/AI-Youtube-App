@@ -5,6 +5,7 @@ import { useStore, createProject, insertProject, deleteProject, openProject, con
 import { timeAgo, fmtCredits, fmtClock } from "../lib/format.js";
 import { Button, IconButton, Field, Card, Empty, Tag } from "../ui/kit.js";
 import { EXAMPLE_PROJECT } from "../lib/example.js";
+import { HiggsfieldStrip } from "../ui/higgsfield.js";
 
 export function HomeView() {
   const projects = useStore((s) => s.projects);
@@ -27,6 +28,8 @@ export function HomeView() {
       <span><b>Set up your channel bible first.</b> Ten minutes there makes every idea, script and image prompt sound and look like your channel.</span>
       <${Button} size="small" onClick=${() => go({ view: "channel" })}>Open channel bible<//>
     </div></div>`}
+
+    <${HiggsfieldStrip} />
 
     <${NewVideo} />
 

@@ -1,19 +1,19 @@
-// Credits: what has been spent through the studio, on which video, and what things cost.
+// Credits: the Higgsfield balance, what has been spent through the studio and on which video,
+// and what things cost.
 
 import { html } from "../vendor/preact-htm.js";
 import { useStore, useTask, spentThisMonth, openProject } from "../lib/store.js";
-import { refreshBalance, quote } from "../lib/higgs.js";
+import { quote } from "../lib/higgs.js";
 import { IMAGE_TIERS, VIDEO_TIERS, AUDIO, PRICES_AS_OF, priceKey, stillPrice, clipPrice, dollars, UPSCALE_PER_5S } from "../lib/pricing.js";
 import { updateSettings } from "../lib/store.js";
 import { fmtCredits, timeAgo } from "../lib/format.js";
 import { Button, Card, Credits, Stat, Empty, Thinking, TaskError, Tag } from "../ui/kit.js";
+import { HiggsfieldCredits } from "../ui/higgsfield.js";
 
 export function LedgerView() {
   const ledger = useStore((s) => s.ledger);
   const projects = useStore((s) => s.projects);
-  const higgs = useStore((s) => s.higgs);
   const settings = useStore((s) => s.settings);
-  const balance = useTask("higgs:balance");
   const prices = useTask("higgs:prices");
   const month = spentThisMonth(ledger);
   const total = ledger.reduce((sum, row) => sum + (Number(row.credits) || 0), 0);
@@ -39,17 +39,14 @@ export function LedgerView() {
       <div class="titles">
         <div class="eyebrow">Studio</div>
         <h1>Credits</h1>
-        <p class="lede">Every Higgsfield batch started from this studio is logged here with its quote and what your balance actually dropped by. Quotes and balance checks are free.</p>
-      </div>
-      <div class="actions">
-        <${Button} icon="refresh" busy=${balance.running} onClick=${() => balance.run("Checking Higgsfield", ({ signal }) => refreshBalance({ signal }))}>Check balance<//>
+        <p class="lede">Connect to Higgsfield to see how many credits you have left. Below that, every batch started from this studio is logged with its quote and what your balance actually dropped by. Quotes and balance checks are free.</p>
       </div>
     </header>
-    <${TaskError} task=${balance} />
+
+    <${HiggsfieldCredits} />
     ${overAlarm && html`<div class="note hold"><b>Monthly alarm reached.</b> ${fmtCredits(month)} credits spent this month against an alarm of ${fmtCredits(settings.monthlyCap)}.</div>`}
 
     <div class="statrow">
-      <${Stat} k="Balance" v=${higgs.credits != null ? fmtCredits(higgs.credits) : "–"} s=${higgs.checkedAt ? "checked " + timeAgo(higgs.checkedAt) + (higgs.plan ? " · " + higgs.plan + " plan" : "") : "not checked yet"} />
       <${Stat} k="Spent this month" v=${fmtCredits(month)} s=${"about $" + dollars(month).toFixed(2)} />
       <${Stat} k="Spent in total" v=${fmtCredits(total)} s=${ledger.length + (ledger.length === 1 ? " batch" : " batches")} />
       <${Stat} k="Videos" v=${Object.keys(projects).length} s=${Object.keys(projects).length ? "avg " + fmtCredits(total / Math.max(1, Object.keys(projects).length)) + " credits each" : ""} />
@@ -58,7 +55,7 @@ export function LedgerView() {
     <${Card} title="Batches" flush>
       ${ledger.length === 0
         ? html`<div style=${{ padding: "16px" }}><${Empty} title="Nothing spent yet">Batches appear here the moment you greenlight them in the Produce or Package stage.<//></div>`
-        : html`<table class="table">
+        : html`<div class="table-wrap"><table class="table">
             <thead><tr><th>When</th><th>Video</th><th>What</th><th class="num">Items</th><th class="num">Quoted</th><th class="num">Balance drop</th></tr></thead>
             <tbody>${ledger.slice(0, 80).map((row) => {
               const project = projects[row.projectId];
@@ -71,12 +68,12 @@ export function LedgerView() {
                 <td class="num">${row.charged != null ? html`<${Credits} n=${row.charged} />` : html`<span class="faint">–</span>`}</td>
               </tr>`;
             })}</tbody>
-          </table>`}
+          </table></div>`}
     <//>
 
     <${Card} title="What things cost" actions=${html`<${Button} size="small" icon="refresh" busy=${prices.running} onClick=${refreshPrices}>Get live quotes<//>`} flush>
       <div style=${{ padding: prices.running || prices.error ? "12px 16px 0" : 0 }}><${Thinking} task=${prices} /><${TaskError} task=${prices} onRetry=${refreshPrices} /></div>
-      <table class="table">
+      <div class="table-wrap"><table class="table">
         <thead><tr><th>Use</th><th>Model</th><th>What it is for</th><th class="num">Credits</th><th></th></tr></thead>
         <tbody>
           ${Object.entries(IMAGE_TIERS).map(([key, tier]) => html`<tr><td><b>${tier.label} still</b></td><td class="mono">${tier.model}</td><td class="muted">${tier.blurb}</td>
@@ -87,7 +84,7 @@ export function LedgerView() {
           <tr><td><b>Music bed</b>, 60 s</td><td class="mono">${AUDIO.music.model}</td><td class="muted">Instrumental under narration.</td><td class="num"><${Credits} n=${AUDIO.music.perSecond * 60} approx /></td><td><${Tag}>${PRICES_AS_OF}<//></td></tr>
           <tr><td><b>Upscale</b> a 5 s clip to 1080p</td><td class="mono">topaz</td><td class="muted">Make clips at 720p and upscale only the keepers: a native 1080p Hero clip costs about 80.</td><td class="num"><${Credits} n=${UPSCALE_PER_5S} approx /></td><td><${Tag}>${PRICES_AS_OF}<//></td></tr>
         </tbody>
-      </table>
+      </table></div>
     <//>
   </div>`;
 }

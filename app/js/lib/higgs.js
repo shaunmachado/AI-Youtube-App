@@ -8,7 +8,7 @@
 //     because the jobs may have started. The caller tells the viewer to check before trying again.
 
 import { whenCap } from "./caps.js";
-import { getState, setState } from "./store.js";
+import { getState, setState, updateSettings } from "./store.js";
 import { extractJSON } from "./format.js";
 
 export const SERVER = "Higgsfield";
@@ -19,7 +19,7 @@ export const TOOLS = ["balance", "estimate_image_cost", "estimate_video_cost", "
 
 const CONTEXT = "Producing planned shots for a YouTube video in a production studio app.";
 const TERMINAL = new Set(["completed", "failed", "nsfw", "ip_detected", "canceled", "cancelled", "error", "not_found"]);
-const CONNECTION_CODES = new Set(["server_not_connected", "needs_reauth", "selection_required", "server_not_found", "not_in_manifest", "blocked_by_policy", "not_granted", "capability_disabled", "capability_removed", "held_export", "unavailable"]);
+const CONNECTION_CODES = new Set(["server_not_connected", "needs_reauth", "selection_required", "server_not_found", "not_in_manifest", "blocked_by_policy", "not_granted", "capability_disabled", "capability_removed", "held_export", "consent_required", "unavailable"]);
 
 export const isTerminal = (status) => TERMINAL.has(String(status || "").toLowerCase());
 const setHiggs = (patch) => setState((s) => ({ ...s, higgs: { ...s.higgs, ...patch } }));
@@ -54,12 +54,20 @@ async function call(tool, input, { signal } = {}) {
   }
 }
 
-/** Reads credits and plan. Free. Updates the header pill. */
+/**
+ * Reads credits and plan. Free. Updates the header pill and the Higgsfield credits section, and
+ * keeps the answer in settings so the next visit can show "when last checked" without a call
+ * (the first Higgsfield call of a visit waits for a click, because Claude may ask to allow it).
+ */
 export async function refreshBalance({ signal } = {}) {
   setHiggs({ status: getState().higgs.status === "on" ? "on" : "checking" });
   const data = await call("balance", {}, { signal });
-  const credits = Number(data.credits);
-  setHiggs({ status: "on", credits: Number.isFinite(credits) ? credits : null, plan: String(data.subscription_plan_type || ""), checkedAt: Date.now(), error: null });
+  const number = Number(data.credits);
+  const credits = Number.isFinite(number) ? number : null;
+  const plan = String(data.subscription_plan_type || "").slice(0, 40);
+  const checkedAt = Date.now();
+  setHiggs({ status: "on", credits, plan, checkedAt, error: null });
+  if (credits != null) updateSettings({ higgsLast: { credits, plan, at: checkedAt } });
   return getState().higgs;
 }
 
@@ -169,13 +177,15 @@ export function higgsErrorCopy(error) {
     case "held_export":
       return { title: "Higgsfield cannot run from this page", body: error.message || "Connectors are held for this artifact in your account.", canRetry: false };
     case "server_not_connected": case "server_not_found":
-      return { title: "Higgsfield is not connected", body: "Add or connect the Higgsfield connector in Claude under Settings, Connectors, then press Check connection.", canRetry: true };
+      return { title: "Higgsfield is not connected", body: "Add or connect the Higgsfield connector in Claude under Settings, Connectors, then check again here.", canRetry: true, steps: "connect" };
     case "needs_reauth":
-      return { title: "Higgsfield needs you to sign in again", body: "Reconnect Higgsfield in Claude under Settings, Connectors, then press Check connection.", canRetry: true };
+      return { title: "Higgsfield needs you to sign in again", body: "Reconnect Higgsfield in Claude under Settings, Connectors, then check again here.", canRetry: true, steps: "reconnect" };
+    case "consent_required":
+      return { title: "Higgsfield is not allowed for this studio yet", body: "Claude asked whether this page may use your Higgsfield connector and did not get a yes. Try again and choose Allow.", canRetry: true };
     case "selection_required":
       return { title: "Choose which Higgsfield connector to use", body: "You have more than one connector with this name. Pick one in the prompt Claude shows, then try again.", canRetry: true };
     case "not_in_manifest":
-      return { title: "Higgsfield was not allowed for this studio", body: "You declined the prompt that lets this page use your Higgsfield connector, or switched it off for this page. Reload and choose Allow to generate from here.", canRetry: false };
+      return { title: "Higgsfield was not allowed for this studio", body: "You declined the prompt that lets this page use your Higgsfield connector, or switched it off for this page. Reload this page and choose Allow when Claude asks.", canRetry: false };
     case "blocked_by_policy":
       return { title: "This Higgsfield action is unavailable", body: "This tool is not offered to pages on your account. You can still run the same prompt in Higgsfield directly.", canRetry: false };
     case "approval_required":

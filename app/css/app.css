@@ -103,7 +103,7 @@ button.pill:hover { border-color: var(--rail-ink-2); }
 .rail-foot .meter { background: var(--rail-2); }
 
 .main { grid-area: main; min-width: 0; min-height: 0; overflow: auto; }
-.page { max-width: 1080px; margin: 0 auto; padding: 22px 28px 64px; display: grid; gap: 18px; }
+.page { max-width: 1080px; margin: 0 auto; padding: 22px 28px 64px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
 .page.wide { max-width: 1320px; }
 .page-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
 .page-head .titles { flex: 1; min-width: 240px; }
@@ -185,6 +185,7 @@ button.pill:hover { border-color: var(--rail-ink-2); }
 .empty p { color: var(--ink-2); max-width: 62ch; }
 
 .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table th { text-align: left; font: 500 11.5px/1 var(--slate); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding: 9px 12px; border-bottom: 1px solid var(--line-2); white-space: nowrap; }
 .table td { padding: 10px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
 .table tr:last-child td { border-bottom: 0; }
@@ -245,8 +246,26 @@ button.pill:hover { border-color: var(--rail-ink-2); }
 .stat .v { font: 500 21px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
 .stat .s { font-size: 12px; color: var(--ink-3); }
 
+/* Higgsfield credits: the full section (Credits view) and the one-line strip (Videos) */
+a.btn { text-decoration: none; color: var(--ink); }
+.hf-main { display: flex; gap: 18px 24px; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; }
+.hf-figure { display: grid; gap: 6px; flex: 1 1 300px; min-width: 0; max-width: 68ch; }
+.hf-num { font: 500 48px/1 var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.hf-num.stale { color: var(--ink-3); }
+.hf-unit { font: 500 13px/1.25 var(--slate); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-2); }
+.hf-lead { font: 600 24px/1.1 var(--slate); letter-spacing: .03em; text-transform: uppercase; }
+.hf-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hf-buys { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
+.hf-buy { background: var(--surface); padding: 10px 12px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.hf-buy b { font: 500 19px/1.1 var(--mono); font-variant-numeric: tabular-nums; }
+.hf-buy span { font-size: 13px; }
+.hf-buy small { font-size: 12px; color: var(--ink-3); }
+.hf-steps { margin: 0; padding-left: 22px; display: grid; gap: 5px; font-size: 13.5px; color: var(--ink-2); max-width: 68ch; }
+.hf-strip { display: flex; gap: 10px 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 10px 14px; }
+.hf-strip-main { display: flex; gap: 6px 9px; align-items: center; flex-wrap: wrap; min-width: 0; flex: 1 1 260px; }
+
 @media (max-width: 900px) {
-  .frame { grid-template-columns: 1fr; grid-template-rows: 36px auto 1fr; grid-template-areas: "top" "rail" "main"; }
+  .frame { grid-template-columns: minmax(0, 1fr); grid-template-rows: 36px auto 1fr; grid-template-areas: "top" "rail" "main"; }
   .rail { flex-direction: row; overflow-x: auto; padding: 6px; align-items: center; }
   .rail-label, .rail-foot { display: none; }
   .rail-item { width: auto; grid-template-columns: auto auto auto; white-space: nowrap; }
@@ -254,4 +273,21 @@ button.pill:hover { border-color: var(--rail-ink-2); }
   .split, .grid2, .grid3 { grid-template-columns: 1fr; }
   .crumb { display: none; }
   .toasts { left: 50%; }
+  .hf-buys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* phones: the top bar keeps its lamps and drops words; the credits section stacks */
+@media (max-width: 560px) {
+  .top { gap: 6px; padding: 0 6px 0 8px; }
+  .pill { padding: 0 7px; }
+  .pill-saved { padding: 0 6px; }
+  .pill-saved .pill-word, .hf-pill .pill-word { display: none; }
+  .page-head h1 { font-size: 26px; }
+  .hf-num { font-size: 40px; }
+  .hf-buys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hf-main .hf-actions { width: 100%; }
+  .hf-main .hf-actions .btn { flex: 1 1 140px; height: 40px; }
+  .hf-strip .row { width: 100%; }
+  .hf-strip .row .btn { height: 34px; flex: 1 1 auto; }
+  .statrow { grid-template-columns: 1fr; }
+  .table-wrap .table { min-width: 620px; }
 }
