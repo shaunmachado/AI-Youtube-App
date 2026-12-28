@@ -1,1 +1,167 @@
-/* Styles used only by the Idea, Research and Script stages. Shared styles live in app.css. */
+/* Idea, Research and Script: styles only these three stages use. Tokens come from app.css. */
+
+/* ---------- shared by the three stages ---------- */
+.stack-s { display: grid; gap: 6px; }
+.section-title { font: 600 16px/1.1 var(--slate); letter-spacing: .08em; text-transform: uppercase; }
+.section-title .mono { font-size: 13px; letter-spacing: 0; margin-left: 4px; }
+.grow-text { flex: 1; min-width: 200px; font-size: 13px; }
+.dialog-choices { justify-content: flex-end; }
+.beat-n { color: var(--ink-3); font-size: 12px; }
+
+@media (min-width: 901px) {
+  .write-split { grid-template-columns: minmax(0, 1fr) 348px; }
+  .write-split.script-split { grid-template-columns: minmax(0, 1fr) 312px; }
+  .write-split > .side { position: sticky; top: 16px; max-height: calc(100vh - 68px); overflow: auto; scrollbar-width: thin; }
+}
+
+/* ---------- 01 idea ---------- */
+.angles { display: grid; gap: 12px; }
+.angle { background: var(--surface); border: 1px solid var(--line-2); border-radius: 8px; padding: 14px 16px 12px; display: grid; gap: 10px; }
+.angle.chosen { border-color: var(--go); box-shadow: inset 3px 0 0 var(--go); }
+.angle-head { display: flex; align-items: flex-start; gap: 10px; }
+.angle-head h3 { flex: 1; font-size: 17px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.angle-head .iconbtn { margin: -4px -6px 0 0; }
+.angle-n { color: var(--ink-3); font-size: 12px; padding-top: 4px; }
+.angle-hook { font-size: 15px; line-height: 1.5; border-left: 2px solid var(--line); padding-left: 12px; }
+.angle-facts { gap: 6px 16px; }
+.angle-facts dt { white-space: nowrap; }
+.angle-facts dd { color: var(--ink-2); overflow-wrap: anywhere; }
+.angle-facts dd .tag { vertical-align: 1px; }
+.angle-foot { padding-top: 2px; font-size: 12.5px; }
+.count { font-size: 12px; color: var(--ink-3); }
+.count.go { color: var(--go); }
+.count.hold { color: var(--hold); }
+.tags-row { font-size: 12px; align-items: baseline; }
+
+/* ---------- 02 research ---------- */
+.brief-facts { gap: 8px 16px; padding-top: 12px; border-top: 1px solid var(--line-2); font-size: 13.5px; }
+.brief-facts dt { white-space: nowrap; }
+.gaps ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.gaps li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gaps .iconbtn { width: 24px; height: 24px; flex: none; }
+.pages summary { cursor: pointer; color: var(--ink-2); font-size: 13px; }
+.pages ul { margin: 8px 0 0; padding-left: 18px; font-size: 13px; display: grid; gap: 3px; }
+
+.claims-wrap { overflow-x: auto; }
+.claims { min-width: 780px; table-layout: fixed; }
+.claims th:nth-child(1) { width: 78px; }
+.claims th:nth-child(3) { width: 236px; }
+.claims th:nth-child(4) { width: 216px; }
+.claims th:nth-child(5) { width: 78px; }
+.claims td { padding: 12px; }
+.claim-use .check { align-items: center; gap: 7px; }
+.claim-use .check input { margin: 0; }
+.claim-tag { font-size: 12px; font-weight: 500; color: var(--go); }
+.claim.off .claim-tag { color: var(--ink-3); }
+.claim.off .claim-text, .claim.off .claim-source, .claim.off .claim-check { opacity: .55; }
+.claim.bad td:first-child { box-shadow: inset 3px 0 0 var(--cut); }
+.claim.warn td:first-child { box-shadow: inset 3px 0 0 var(--hold); }
+.claim-text .textarea { min-height: 0; resize: none; field-sizing: content; border-color: transparent; background: transparent; padding: 4px 7px; margin: -5px -8px; width: calc(100% + 16px); font-size: 14px; line-height: 1.45; }
+.claim-text .textarea:hover { border-color: var(--line); }
+.claim-text .textarea:focus { border-color: var(--line); background: var(--surface); }
+.claim-quote { margin-top: 8px; font-size: 13px; font-style: italic; color: var(--ink-2); }
+.claim-note { margin-top: 4px; font-size: 12.5px; }
+.claim-link { overflow-wrap: anywhere; font-weight: 500; }
+.claim-tags { gap: 4px; margin: 7px 0; }
+.claim-opened { font-size: 12.5px; color: var(--ink-2); }
+.claim-check { font-size: 13px; }
+.claim-verdict { color: var(--ink-2); overflow-wrap: anywhere; }
+.claim-actions { white-space: nowrap; text-align: right; padding-left: 0 !important; }
+.claim-edit td { background: var(--surface-2); }
+.claim-edit .field { align-content: start; }
+.claim-edit td > * + * { margin-top: 12px; }
+.claims-add { padding: 12px 16px; }
+.claims-wrap + .claims-add { border-top: 1px solid var(--line-2); }
+
+.cast-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr) auto; gap: 10px; align-items: end; }
+.beat-row { display: grid; grid-template-columns: 18px minmax(0, 1.5fr) minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.beat-row .beat-n { padding-top: 30px; }
+.beat-row .iconbtn { margin-top: 24px; }
+/* column labels show once, on the first row; every input still carries its own aria-label */
+.cast-row + .cast-row .field > label, .beat-row + .beat-row .field > label { display: none; }
+.beat-row + .beat-row .beat-n { padding-top: 9px; }
+.beat-row + .beat-row .iconbtn { margin-top: 3px; }
+
+/* ---------- 03 script ---------- */
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.tool-group { display: grid; gap: 6px; }
+.tool-group .row { gap: 6px; }
+.custom-pass { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.custom-pass .btn { height: 34px; }
+.editor-help { font-size: 12.5px; margin-top: -6px; }
+.textarea.script[readonly] { background: var(--surface-2); color: var(--ink-2); }
+
+.outline-sum { font-size: 13px; white-space: nowrap; }
+.outline-brief { margin: 0; padding: 0 0 0 20px; display: grid; gap: 4px; font-size: 13.5px; }
+.outline-brief li { padding-left: 2px; }
+.outline-brief li > span + span { margin-left: 8px; font-size: 12px; }
+.outline-beat { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--line-2); }
+.outline-beat .beat-n { padding-top: 9px; }
+.outline-top { display: grid; grid-template-columns: minmax(0, 1fr) 76px auto auto; gap: 8px; align-items: center; }
+.outline-top .input:first-child { font-weight: 600; }
+
+.hook-list { list-style: none; margin: 0; padding: 0; counter-reset: hook; }
+.hook-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line-2); }
+.hook-list li:last-child { padding-bottom: 0; }
+.hook-text { display: grid; gap: 6px; justify-items: start; }
+.hook-text p { font-size: 15px; line-height: 1.55; }
+
+.version-list { list-style: none; margin: 0; padding: 0; }
+.version-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line-2); font-size: 13.5px; }
+.version-list li:last-child { border-bottom: 0; }
+
+.review-verdict { font-size: 15px; line-height: 1.5; }
+.score-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); border-radius: var(--r); overflow: hidden; }
+.score { background: var(--surface); padding: 9px 12px; display: grid; gap: 3px; }
+.score .k { font: 500 11.5px/1 var(--slate); letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+.score .v { font-size: 18px; font-weight: 500; }
+.score .v small { font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.issue-list { list-style: none; margin: 0; padding: 0; }
+.issue-list li { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line-2); }
+.issue-list li:last-child { padding-bottom: 0; }
+.issue-head { display: flex; align-items: flex-start; gap: 10px; }
+.issue-head q { flex: 1; font-style: italic; color: var(--ink-2); quotes: "“" "”"; }
+.issue-head .iconbtn { margin: -4px -4px 0 0; flex: none; }
+.issue-fix { color: var(--ink-2); }
+.issue-list .btn.ghost { margin-left: -9px; }
+
+/* side panel */
+.runtime { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.runtime-now { font-size: 30px; font-weight: 500; line-height: 1; }
+.runtime .tag { align-self: center; margin-left: auto; }
+.runbar { position: relative; height: 6px; border-radius: 3px; background: var(--line-2); margin: 4px 0; }
+.runbar i { display: block; height: 100%; max-width: 100%; border-radius: 3px; background: var(--ink-3); }
+.runbar i.go { background: var(--go); }
+.runbar i.hold { background: var(--hold); }
+.runbar i.cut { background: var(--cut); }
+.runbar b { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; }
+.side .card-body p.faint { font-size: 12.5px; }
+.side-empty, .side-foot { padding: 12px 16px; font-size: 12.5px; }
+.side-foot { border-top: 1px solid var(--line-2); }
+.section-list { list-style: none; margin: 0; padding: 6px 0; }
+.section-list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 16px; font-size: 13.5px; }
+.section-list .start { color: var(--ink-2); font-size: 12.5px; }
+.section-list .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.section-list .len { font-size: 12px; white-space: nowrap; }
+.side-block { padding: 10px 16px 12px; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+.side-block.bad { background: var(--cut-soft); }
+.side-block b { font-weight: 600; }
+.side-block ul { margin: 4px 0 0; padding-left: 18px; }
+.side-block p { margin-top: 4px; }
+.cite-list { list-style: none; margin: 0; padding: 6px 0; }
+.cite-list li { display: grid; grid-template-columns: auto 26px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 16px; font-size: 13px; }
+.cite-list .mono { font-size: 12px; font-weight: 500; }
+.cite-list .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.cite-list .uncited .what { color: var(--ink); }
+
+@media (max-width: 900px) {
+  .cast-row, .beat-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .cast-row .field, .beat-row .field { grid-column: 1; }
+  .beat-row .beat-n { display: none; }
+  .hook-list li, .custom-pass { grid-template-columns: 1fr; }
+  .claims, .claims tbody, .claims tr, .claims td { display: block; min-width: 0; width: auto; }
+  .claims thead { display: none; }
+  .claims tr { border-bottom: 1px solid var(--line-2); padding: 6px 0; }
+  .claims td { border: 0; padding: 6px 14px; }
+  .claim-actions { text-align: left; padding-left: 14px !important; }
+}

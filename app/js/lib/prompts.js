@@ -82,6 +82,7 @@ export function ideaAngles({ channel, project, existing = [] }) {
       ? "For each angle give a comic premise: one absurd idea stated plainly, played straight, in a genre the audience already knows. Original characters only: no real people, brands or existing franchises."
       : "For each angle the title must make a promise the video can verifiably keep, and the hook is the first spoken line: no greeting, it restates the promise and opens a question.",
     "Rules: titles under 56 characters, no clickbait the video cannot pay off, no topics that need footage of real people. `visual` says how this could be shown with generated stills and a few short generated clips. `cost` is your guess at Higgsfield spend: low (mostly stills), medium, or high (many moving shots or lip-sync).",
+    "Be brief: the creator compares six of these side by side. The hook is one spoken sentence. Every other field is one or two plain sentences, 35 words at most.",
     JSON_ONLY,
     'Shape: {"angles": [{"title": string, "hook": string, "promise": string, "why": string, "proof": string, "proof_url": string or "", "visual": string, "cost": "low" | "medium" | "high", "risk": string}]}',
   );
@@ -98,7 +99,7 @@ export function researchBrief({ channel, project }) {
     projectBlock(project),
     project.idea.seed ? block("notes_from_creator", clip(project.idea.seed, 1500)) : "",
     "Search the web. Prefer primary sources (papers, official data, original documents, direct interviews) over write-ups of them. For each claim give the exact supporting words when you have them. If sources disagree, include both and say so. If you could not find support for something the video would need, put it in `gaps` instead of guessing. Never fabricate a URL, a quote, a number or a date: \"I could not confirm this\" is a good answer.",
-    "Return 10 to 16 claims that together can carry a " + fmtClock(project.targetSec) + " video: the core facts, one or two surprising details, the best counter-argument, and anything that makes a good visual.",
+    "Return 8 to 14 claims that together can carry a " + fmtClock(project.targetSec) + " video: the core facts, one or two surprising details, the best counter-argument, and anything that makes a good visual. Keep each `note` under 40 words and list at most 6 `gaps`, the ones that matter most.",
     JSON_ONLY,
     'Shape: {"summary": "5 to 8 sentence plain-language brief", "angle": "the most interesting true thing here", "counterpoint": string, "claims": [{"claim": string, "quote": "exact words from the source, or empty", "url": "https://...", "publisher": string, "date": "YYYY or YYYY-MM-DD or empty", "kind": "primary" | "secondary", "confidence": "high" | "medium" | "low", "note": string}], "gaps": [string]}',
   );
@@ -236,8 +237,10 @@ export function scriptReview({ channel, project }) {
 
 // ---- 04 shots -------------------------------------------------------------------
 
-export function shotList({ channel, project, budget }) {
+export function shotList({ channel, project, budget, part }) {
   const sketch = project.format === "sketch";
+  // Long scripts are planned a part at a time: `part` is { text, index, count, hero }.
+  const split = part && part.count > 1;
   return join(
     "Task: shot-list",
     "You are a director planning a YouTube video that will be illustrated with AI-generated stills and a small number of AI-generated clips on Higgsfield. Credits are limited, so spend them where the viewer will notice.",
@@ -245,12 +248,13 @@ export function shotList({ channel, project, budget }) {
     channelBlock(channel),
     channel.style ? block("style_bible", clip(channel.style, 1200)) : "",
     projectBlock(project),
-    block("script", clip(project.script.text, 60000)),
+    block(split ? "script_part" : "script", clip(split ? part.text : project.script.text, 60000)),
+    split ? "This is part " + part.index + " of " + part.count + " of the script; the other parts are planned separately. Plan shots for this part only, covering every spoken sentence in it once." : "",
     "Break the script into shots in order. Each shot covers one or two spoken sentences. Give every shot one treatment:",
-    "- card: on-screen text, a chart, a map, a screenshot or a screen recording the creator makes in the editor. Free. Use for numbers, quotes, definitions and any on-screen words (never ask an image or video model to draw text).\n- still: one generated image, moved slowly in the edit. About 1 credit. This is the default.\n- motion: that still animated for about 5 seconds on a fast model. About 8 credits. Use when the motion itself carries the meaning.\n- talk: a character speaking on camera with a voice. About 13 credits per 5 seconds. Only for dialogue.\n- hero: a premium shot on the top model. About 35 credits per 5 seconds. At most " + (project.format === "short" ? "one" : "two") + " in the whole video, usually the opening image and the payoff.",
-    "Budget for visuals: about " + Math.round(budget) + " credits in total. Plan under it. " + (sketch ? "This is a sketch, so most shots are talk or motion: keep the shot count low and the takes long." : "Open with 12 to 20 visual changes in the first minute, then roughly one every 10 seconds. Most shots should be stills or cards."),
+    "- card: on-screen text, a chart, a map, a screenshot or a screen recording the creator makes in the editor. Free. Use for numbers, quotes, definitions and any on-screen words (never ask an image or video model to draw text).\n- still: one generated image, moved slowly in the edit. About 1 credit. This is the default.\n- motion: that still animated for about 5 seconds on a fast model. About 8 credits. Use when the motion itself carries the meaning.\n- talk: a character speaking on camera with a voice. About 13 credits per 5 seconds. Only for dialogue.\n- hero: a premium shot on the top model. About 35 credits per 5 seconds. " + (split ? (part.hero ? "At most one in this part, for " + (part.index === 1 ? "the opening image." : "the payoff.") : "Do not use it in this part.") : "At most " + (project.format === "short" ? "one" : "two") + " in the whole video, usually the opening image and the payoff."),
+    "Budget for visuals: about " + Math.round(budget) + " credits " + (split ? "for this part" : "in total") + ". Plan under it. " + (sketch ? "This is a sketch, so most shots are talk or motion: keep the shot count low and the takes long." : (split && part.index > 1 ? "Change the picture roughly every 10 seconds." : "Open with 12 to 20 visual changes in the first minute, then roughly one every 10 seconds.") + " Most shots should be stills or cards."),
     "Prompts: `image_prompt` describes one frame: subject first, then setting, light, framing. One subject label, no text in the image, no real people, no brands or existing characters. `motion_prompt` (only for motion, talk and hero) describes about 5 seconds: one action and one camera move, then sound. For talk, put the spoken line in double quotes and name the language. Say \"no music\" so music can be added in the edit. Do not repeat the style bible in each prompt; it is added automatically.",
-    "`priority` is 1 for shots the video cannot lose, 2 for normal, 3 for the first to simplify if the budget is tight. `use_case` is one of: film_story, illustration, characters, places, nature_animals, product, people_lifestyle, info_ui, other.",
+    "`priority` is 1 for shots the video cannot lose, 2 for normal, 3 for the first to simplify if the budget is tight. `use_case` is one of: film_story, illustration, characters, places, nature_animals, product, people_lifestyle, info_ui, other. Keep `why` to one sentence and `notes` to 60 words at most.",
     JSON_ONLY,
     'Shape: {"shots": [{"section": string, "line": "the spoken words this covers", "seconds": number, "visual": "what we see, in one sentence", "treatment": "card" | "still" | "motion" | "talk" | "hero", "priority": 1 | 2 | 3, "use_case": string, "image_prompt": string, "motion_prompt": string, "why": "why this treatment"}], "notes": string}',
   );

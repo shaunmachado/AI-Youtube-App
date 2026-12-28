@@ -5,8 +5,8 @@
 // Calls are only ever made from a click. The first one in a view asks the viewer to allow it.
 
 import { caps, whenCap } from "./caps.js";
-import { getState, setState } from "./store.js";
-import { extractJSON } from "./format.js";
+import { getState, setState, toast } from "./store.js";
+import { extractJSON, salvageJSON } from "./format.js";
 
 export const MODEL_CHOICES = {
   fable: { label: "Claude Fable 5.2", hint: "The most capable model. Falls back to the best your plan allows.", opts: { model: "claude-fable-5-2", modelTier: "complex" } },
@@ -47,17 +47,29 @@ export async function ask(prompt, { json = false, search = false, light = false,
     let result;
     if (json && !searched) {
       // sample.json never caches an unparseable reply, so "Try again" really asks again.
-      const data = await sample.json(prompt, options);
-      result = { text: "", data, sources: [], truncated: false };
+      try {
+        const data = await sample.json(prompt, options);
+        result = { text: "", data, sources: [], truncated: false };
+      } catch (error) {
+        // A long answer that was cut off is not valid JSON, but its complete items are worth keeping.
+        const kept = error && error.code === "invalid_json" ? salvageJSON(error.text) : undefined;
+        if (kept === undefined) throw error;
+        result = { text: "", data: kept, sources: [], truncated: true, partial: true };
+      }
     } else {
       const answer = await sample(prompt, options);
       result = { text: answer.text, sources: Array.isArray(answer.sources) ? answer.sources : [], truncated: !!answer.truncated, model: answer.modelApplied || answer.modelTierApplied || "" };
       if (json) {
         result.data = extractJSON(answer.text);
-        if (result.data === undefined) throw { code: "invalid_json", message: "The reply was not valid JSON.", text: answer.text };
+        if (result.data === undefined) {
+          result.data = salvageJSON(answer.text);
+          if (result.data === undefined) throw { code: "invalid_json", message: "The reply was not valid JSON.", text: answer.text };
+          result.partial = true;
+        }
       }
     }
     setState((s) => ({ ...s, claude: { status: "on", calls: s.claude.calls + 1, lastModel: result.model || s.claude.lastModel, reason: "" } }));
+    if (result.partial) toast("Claude's answer was cut off before the end. What arrived was kept. Run it again if something is missing.", "hold");
     return { ...result, searched };
   } catch (error) {
     const code = error && error.code ? String(error.code) : "upstream_error";

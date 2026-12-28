@@ -78,7 +78,7 @@ a { color: var(--go); text-underline-offset: 2px; }
 
 /* ---------- frame ---------- */
 .frame { height: 100%; display: grid; grid-template-rows: 36px 1fr; grid-template-columns: 208px 1fr; grid-template-areas: "top top" "rail main"; }
-claude-header, .top { grid-area: top; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px 0 12px; background: var(--rail); color: var(--rail-ink); border-bottom: 1px solid var(--rail-line); font-size: 14px; min-width: 0;
+.top { grid-area: top; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px 0 12px; background: var(--rail); color: var(--rail-ink); border-bottom: 1px solid var(--rail-line); font-size: 14px; min-width: 0;
   --claude-color: var(--rail-ink); --claude-background: var(--rail); --claude-height: 36px; --claude-font-family: var(--sans); }
 .brand { display: flex; align-items: center; gap: 8px; font: 600 17px/1 var(--slate); letter-spacing: .09em; text-transform: uppercase; background: none; border: 0; color: inherit; cursor: pointer; padding: 0; }
 .brand .mark { width: 20px; height: 14px; border-color: var(--rail-ink); background: repeating-linear-gradient(115deg, var(--rail-ink) 0 4px, transparent 4px 8px); }
@@ -215,7 +215,9 @@ button.pill:hover { border-color: var(--rail-ink-2); }
 .dialog-body { padding: 14px 20px; display: grid; gap: 14px; }
 .dialog-foot { padding: 14px 20px 18px; display: flex; gap: 8px; justify-content: flex-end; align-items: center; border-top: 1px solid var(--line-2); }
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--surface); border-left: 1px solid var(--line-2); box-shadow: var(--shadow); z-index: 41; overflow: auto; }
-.toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 8px; z-index: 60; max-width: min(420px, calc(100% - 32px)); }
+/* Toasts sit bottom centre of the work area, clear of the stage actions (top right) and the Next button (bottom right). */
+.toasts { position: fixed; left: calc(208px + (100% - 208px) / 2); transform: translateX(-50%); bottom: 14px; display: grid; gap: 8px; z-index: 60; width: max-content; max-width: min(440px, calc(100% - 32px)); pointer-events: none; }
+.toast { pointer-events: auto; }
 .toast { background: var(--rail); color: var(--rail-ink); padding: 10px 14px; border-radius: var(--r); box-shadow: var(--shadow); font-size: 13px; display: flex; gap: 10px; align-items: flex-start; border-left: 3px solid var(--go); }
 .toast.cut { border-color: var(--cut); }
 .toast.hold { border-color: var(--hold); }
@@ -251,4 +253,5 @@ button.pill:hover { border-color: var(--rail-ink-2); }
   .page { padding: 16px 14px 48px; }
   .split, .grid2, .grid3 { grid-template-columns: 1fr; }
   .crumb { display: none; }
+  .toasts { left: 50%; }
 }

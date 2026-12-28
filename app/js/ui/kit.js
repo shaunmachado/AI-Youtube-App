@@ -1,10 +1,10 @@
 // Shared interface pieces. Every stage builds from these so the studio looks like one tool.
 // Values from Claude, Higgsfield or the web are always rendered as text children, never as HTML.
 
-import { html, useState, useEffect, useRef } from "../vendor/preact-htm.js";
+import { html, useState, useEffect, useRef, createContext, useContext } from "../vendor/preact-htm.js";
 import { caps } from "../lib/caps.js";
 import { toast } from "../lib/store.js";
-import { fmtCredits, renderMd, safeUrl, hostOf } from "../lib/format.js";
+import { fmtCredits, renderMd, safeUrl, hostOf, uid } from "../lib/format.js";
 import { claudeErrorCopy } from "../lib/claude.js";
 import { higgsErrorCopy, isTerminal } from "../lib/higgs.js";
 
@@ -40,8 +40,26 @@ export function Button({ kind = "", size = "", icon, busy, disabled, onClick, ti
 export const IconButton = ({ icon, label, onClick, disabled }) =>
   html`<button type="button" class="iconbtn" aria-label=${label} title=${label} onClick=${onClick} disabled=${disabled}><${Icon} name=${icon} /></button>`;
 
+// A Field hands its label to the first control inside it, so clicking the label focuses the
+// control and screen readers announce it.
+const FieldLabel = createContext(null);
 export function Field({ label, hint, children }) {
-  return html`<div class="field">${label && html`<label>${label}</label>`}${children}${hint && html`<div class="hint">${hint}</div>`}</div>`;
+  const slot = useRef(null);
+  if (!slot.current) slot.current = { id: uid("f"), taken: false };
+  return html`<div class="field">
+    ${label && html`<label for=${slot.current.id}>${label}</label>`}
+    <${FieldLabel.Provider} value=${slot.current}>${children}<//>
+    ${hint && html`<div class="hint">${hint}</div>`}
+  </div>`;
+}
+function useFieldId(own) {
+  const slot = useContext(FieldLabel);
+  const mine = useRef(null);
+  if (mine.current === null) {
+    if (!own && slot && !slot.taken) { slot.taken = true; mine.current = slot.id; } else mine.current = "";
+  }
+  useEffect(() => () => { if (mine.current && slot) slot.taken = false; }, []);
+  return own || mine.current || undefined;
 }
 
 /** Keeps what is being typed locally and commits after a pause or on blur, so each keystroke
@@ -61,16 +79,20 @@ function useDraft(value, onCommit, delay = 500) {
     onBlur: () => { focused.current = false; commit(); },
   };
 }
-export function TextInput({ value, onCommit, placeholder, type = "text", ...rest }) {
+export function TextInput({ value, onCommit, placeholder, type = "text", id, ...rest }) {
   const bind = useDraft(value, onCommit);
-  return html`<input class="input" type=${type} placeholder=${placeholder} ...${bind} ...${rest} />`;
+  const fieldId = useFieldId(id);
+  return html`<input class="input" id=${fieldId} type=${type} placeholder=${placeholder} ...${bind} ...${rest} />`;
 }
-export function TextArea({ value, onCommit, placeholder, rows = 3, kind = "", ...rest }) {
+export function TextArea({ value, onCommit, placeholder, rows = 3, kind = "", id, ...rest }) {
   const bind = useDraft(value, onCommit, 700);
-  return html`<textarea class=${"textarea " + kind} rows=${rows} placeholder=${placeholder} ...${bind} ...${rest}></textarea>`;
+  const fieldId = useFieldId(id);
+  return html`<textarea class=${"textarea " + kind} id=${fieldId} rows=${rows} placeholder=${placeholder} ...${bind} ...${rest}></textarea>`;
 }
-export const Select = ({ value, options, onChange, ...rest }) =>
-  html`<select class="select" value=${value} onChange=${(e) => onChange(e.target.value)} ...${rest}>${options.map((o) => html`<option value=${o.value} selected=${o.value === value}>${o.label}</option>`)}</select>`;
+export function Select({ value, options, onChange, id, ...rest }) {
+  const fieldId = useFieldId(id);
+  return html`<select class="select" id=${fieldId} value=${value} onChange=${(e) => onChange(e.target.value)} ...${rest}>${options.map((o) => html`<option value=${o.value} selected=${o.value === value}>${o.label}</option>`)}</select>`;
+}
 export const Segmented = ({ value, options, onChange, label }) =>
   html`<div class="seg" role="group" aria-label=${label}>${options.map((o) => html`<button type="button" aria-pressed=${String(o.value === value)} onClick=${() => onChange(o.value)} title=${o.title}>${o.label}</button>`)}</div>`;
 export const Check = ({ checked, onChange, children }) =>

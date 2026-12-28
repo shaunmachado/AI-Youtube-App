@@ -28,6 +28,11 @@ export function App() {
     if (theme === "light" || theme === "dark") document.documentElement.setAttribute("data-theme", theme);
     else document.documentElement.removeAttribute("data-theme");
   }, [theme]);
+  // A new screen starts at its top, not wherever the last one was scrolled to.
+  useEffect(() => {
+    const main = document.getElementById("main");
+    if (main) main.scrollTop = 0;
+  }, [route.view, route.projectId, route.stage]);
 
   let view;
   if (route.view === "project" && project) {
@@ -63,7 +68,7 @@ function TopBar({ project }) {
     : storage.pending ? "Saving…" : "Saved";
   const claudeOff = capsState.sample === "off" || claude.status === "off";
 
-  return html`<claude-header class="top">
+  return html`<header class="top">
     <button class="brand" onClick=${() => go({ view: "home" })} title="All videos"><i class="mark"></i>Greenlight</button>
     <span class="crumb">${project ? html`<b>${project.title || "Untitled video"}</b>` : "Studio"}</span>
     <span class="top-gap"></span>
@@ -78,7 +83,7 @@ function TopBar({ project }) {
       ${higgs.credits != null ? html`<span class="mono">${fmtCredits(higgs.credits)}</span> credits` : balance.running ? "Checking…" : "Higgsfield"}
     </button>
     <${IconButton} icon="gear" label="Settings and connections" onClick=${() => setDrawer("settings")} />
-  </claude-header>`;
+  </header>`;
 }
 
 // ---- rail ---------------------------------------------------------------------
@@ -182,7 +187,7 @@ function GreenlightDialog({ dialog, done }) {
       </div>
       <div class="dialog-foot">
         <${Button} onClick=${() => done(false)}>Not yet<//>
-        <${Button} kind="go" icon="bolt" disabled=${short || (breaks && !over)} onClick=${() => done(true)}>Greenlight · ${fmtCredits(total)} credits<//>
+        <${Button} kind="go" icon="bolt" disabled=${short || (breaks && !over)} onClick=${() => done(true)}>Greenlight · ${fmtCredits(total)} ${total === 1 ? "credit" : "credits"}<//>
       </div>
     </div></div>`;
 }

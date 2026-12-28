@@ -57,7 +57,7 @@ export function blankProject({ title = "", format = "explainer", seed = "" } = {
     createdAt: now, updatedAt: now,
     idea: { seed, angles: [], chosen: -1, promise: "", hook: "" },
     research: { brief: "", claims: [], sources: [], questions: [], searched: null, verifiedAt: 0, premise: null },
-    script: { outline: [], text: "", versions: [], review: null },
+    script: { outline: [], missing: [], text: "", versions: [], review: null, hooks: [] },
     shots: { list: [], notes: "" },
     audio: { mode: "own", voiceId: "", voiceName: "", takes: [], music: null },
     pack: { titles: [], title: "", thumbs: [], description: "", tags: "", pinned: "", disclosure: null, checks: {} },
@@ -113,10 +113,14 @@ export function useStore(selector = (s) => s) {
   const value = selector(state);
   const seen = useRef(value);
   seen.current = value;
-  useEffect(() => subscribe(() => {
-    const next = pick.current(state);
-    if (!same(next, seen.current)) { seen.current = next; bump((n) => n + 1); }
-  }), []);
+  useEffect(() => {
+    const check = () => {
+      const next = pick.current(state);
+      if (!same(next, seen.current)) { seen.current = next; bump((n) => n + 1); }
+    };
+    check(); // catch a change that landed between the first render and this effect
+    return subscribe(check);
+  }, []);
   return value;
 }
 
@@ -261,7 +265,7 @@ export function stageStatus(project) {
   const p = project;
   const shots = p.shots.list;
   const makeable = shots.filter((shot) => shot.treatment !== "card");
-  const ready = makeable.filter((shot) => (shot.treatment === "still" ? shot.still?.approved : shot.clip?.status === "completed" || shot.still?.approved));
+  const ready = makeable.filter((shot) => (shot.treatment === "still" ? shot.still?.approved : shot.clip?.status === "completed"));
   const anyJob = shots.some((shot) => shot.still?.jobId || shot.clip?.jobId) || p.audio.takes.length > 0;
   const words = (p.script.text.match(/\S+/g) || []).length;
   const targetWords = (p.targetSec / 60) * 150;

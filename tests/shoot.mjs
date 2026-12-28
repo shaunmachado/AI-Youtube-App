@@ -63,7 +63,19 @@ const app = {
   state: () => store((s) => JSON.parse(JSON.stringify(s.getState()))),
   run: store,
 };
-const shot = async (name, options = {}) => { const file = path.join(out, name + ".png"); await page.screenshot({ path: file, fullPage: !!options.full }); console.log("shot " + file); };
+// The page scrolls inside #main, so a whole-screen picture needs a window as tall as the content.
+const shot = async (name, options = {}) => {
+  const file = path.join(out, name + ".png");
+  const size = page.viewportSize();
+  if (options.full) {
+    const height = await page.evaluate(() => { const main = document.getElementById("main"); return main ? main.scrollHeight + 60 : 0; });
+    await page.setViewportSize({ width: size.width, height: Math.min(Math.max(height, size.height), 7000) });
+    await page.waitForTimeout(120);
+  }
+  await page.screenshot({ path: file });
+  if (options.full) { await page.setViewportSize(size); await page.waitForTimeout(80); }
+  console.log("shot " + file);
+};
 const calls = () => page.evaluate(() => window.__calls || []);
 
 let failed = false;
